@@ -1,25 +1,26 @@
-# image-inspection-api
-AI-powered Image Inspection REST API using FastAPI and YOLOv8
 
 # Image Inspection API
 
-An AI-powered image inspection REST API built using FastAPI, Python, YOLOv8n, and SQLite.
+AI-powered Image Inspection REST API built using FastAPI and YOLOv8n.
 
 ## 1. Project Overview
 
-This project detects people and selected vehicles in uploaded images using a pretrained YOLOv8n model. It stores inspection results and object detections in an SQLite database.
+This project provides an image inspection system that detects people and selected vehicles in uploaded images using a pretrained YOLO model.
+
+It stores inspection results and detection details in an SQLite database.
 
 ## 2. Features
 
 - Image upload (JPEG and PNG)
-- YOLO-based object detection
-- People and vehicle counting
+- YOLO object detection
+- People counting
 - Confidence threshold configuration
 - Inspection history
-- Detection storage in SQLite
-- Inspection status classification
-- REST API using FastAPI
-- Automated API tests using Pytest
+- Detection management
+- Reanalysis of images
+- SQLite database persistence
+- REST API documentation using Swagger UI
+- Automated testing using Pytest
 
 ## 3. Technologies Used
 
@@ -27,48 +28,27 @@ This project detects people and selected vehicles in uploaded images using a pre
 - FastAPI
 - YOLOv8n
 - Ultralytics
-- OpenCV
 - SQLAlchemy
 - SQLite
-- Pydantic
+- OpenCV
+- Pillow
 - Pytest
 
-## 4. Project Structure
+## 4. Model Configuration
 
-```text
-image-inspection-api/
-│
-├── app/
-│   ├── routes/
-│   ├── schemas/
-│   ├── db/
-│   ├── ml/
-│   └── main.py
-│
-├── data/
-│   ├── samples/
-│   └── ground_truth.csv
-│
-├── eval/
-│   ├── evaluate.py
-│   ├── get_counts.py
-│   ├── evaluation_results.md
-│   └── failure_cases/
-│
-├── tests/
-│   └── test_api.py
-│
-├── yolov8n.pt
-├── requirements.txt
-└── README.md
-```
+- Model: YOLOv8n
+- Default confidence threshold: 0.25
+- NMS IoU threshold: 0.45
+- Maximum people threshold: 5
+
+Increasing the confidence threshold generally reduces false positives but may increase false negatives.
 
 ## 5. Installation
 
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/bhagyashree-01/image-inspection-api.git
 cd image-inspection-api
 ```
 
@@ -90,50 +70,31 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Initialize the database:
-
-```bash
-python -m app.init_db
-```
-
-Start the application:
+## 6. Run the Application
 
 ```bash
 python -m uvicorn app.main:app --reload
 ```
 
-## 6. API Documentation
-
 Open Swagger documentation:
 
 http://127.0.0.1:8000/docs
 
-### Main Endpoints
+## 7. API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /inspections/ | Upload image |
+| POST | /inspections/ | Upload and inspect image |
 | GET | /inspections/ | Get inspections |
 | GET | /inspections/{id} | Get inspection details |
 | GET | /inspections/{id}/image | Retrieve image |
 | PUT | /inspections/{id} | Update inspection |
-| POST | /inspections/{id}/reanalyze | Re-run detection |
+| POST | /inspections/{id}/reanalyze | Reanalyse image |
 | DELETE | /inspections/{id} | Delete inspection |
 | PATCH | /detections/{id} | Correct detection |
 | DELETE | /detections/{id} | Delete detection |
 | GET | /stats | Get statistics |
 | GET | /health | Health check |
-
-## 7. Model Configuration
-
-- Model: YOLOv8n
-- Confidence threshold: 0.25 (default)
-- NMS IoU threshold: 0.45
-- Target classes: Person, Car, Truck, Bus, Motorcycle
-
-Increasing the confidence threshold generally reduces false-positive detections but can also increase missed detections.
-
-YOLO resizes and preprocesses input images before inference and returns detected classes, confidence scores, and bounding boxes.
 
 ## 8. Database
 
@@ -143,56 +104,37 @@ Two main tables:
 - Inspections
 - Detections
 
-Each inspection can contain multiple detections.
-
 ## 9. Evaluation
 
-The evaluation script compares predicted people counts against independently verified ground-truth counts at confidence thresholds 0.25, 0.50, and 0.70.
+Evaluation dataset: 20 images.
 
-Preliminary results (20 images):
+Confidence thresholds:
+- 0.25
+- 0.50
+- 0.70
 
-| Confidence | MAE | Exact Match Accuracy |
-|---|---:|---:|
-| 0.25 | 0.00 | 100.00% |
-| 0.50 | 5.00 | 5.00% |
-| 0.70 | 7.95 | 0.00% |
+Evaluation metrics:
+- Mean Absolute Error (MAE)
+- Exact Match Accuracy
 
-**Note:** These results are preliminary. Ground-truth counts must be independently verified before these metrics can be considered valid.
+Results must be reported using independently verified ground-truth people counts.
 
-Run evaluation:
+## 10. Testing
 
-```bash
-python eval/evaluate.py
-```
-
-## 10. Automated Testing
-
-Run:
+Run automated tests:
 
 ```bash
 python -m pytest -v
 ```
 
-Current test coverage includes:
-- Health check
-- Statistics
-- Inspection listing
-- Invalid inspection
-- Invalid file upload
-- Image upload
-- Inspection retrieval by ID
-
-Current result: 7 tests passed.
-
 ## 11. Future Improvements
 
-- Improve detection accuracy in crowded scenes.
-- Add annotated image output.
-- Expand automated test coverage.
-- Add authentication and authorization.
-- Improve evaluation using a verified dataset.
-- Add support for more object classes.
+- Improve detection accuracy
+- Add annotated image retrieval
+- Add additional evaluation datasets
+- Improve error handling
+- Add authentication and authorization
 
 ## 12. Author
 
-Developed as an AI/ML practical assessment project.
+Bhagyashree Kale
